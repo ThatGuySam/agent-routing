@@ -4,6 +4,8 @@ Give an agent only the instructions it needs for the current task. For example, 
 
 Start with the [plain-text skill](toolkit/record-check/SKILL.md). If your app already knows the task, it can select the same instructions with shell, Node.js or Python. No model API, package installation or custom harness is required.
 
+[Try two public skills on the same notes](examples/README.md). Ask for a feature tree, then ask what is done. The second request changes which skill the agent reads.
+
 ## Try an example
 
 Give an agent that can read files the following prompt from the repository root.
