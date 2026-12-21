@@ -1,0 +1,1 @@
+Filter both dates before sorting. Reject rows beyond either cutoff. Of the remaining rows choose the latest effective date, then latest publication date within that date. Use ? for an empty group. Check both cutoffs against the winning row.

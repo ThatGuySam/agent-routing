@@ -1,0 +1,1 @@
+Group by ID before counting. Cross out every draft. Keep only the last signed entry for each ID, even if its size disqualifies it. Then count survivors at or above the threshold once per ID. Check the boundary and any missing size.
