@@ -1,12 +1,6 @@
 # Agent Routing
 
-- `Tease:` Select one procedure for a task.
-
-- `Lede:` The public project distributes instructions and optional local adapters.
-
-- `Why it matters:` The caller controls which facts enter the prompt.
-
-- `Go deeper:` See the [guide](README.md) and [release log](docs/plans/2026-12-21-routing.md).
+The caller decides which task instructions enter the prompt. See the [guide](README.md) for examples.
 
 ## Status
 

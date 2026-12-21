@@ -1,16 +1,12 @@
 # Agent Routing
 
-- `Tease:` Give an agent just the instructions the current task needs.
+Give an agent only the instructions it needs for the current task. For example, a question about publication dates can load the cutoff rule and skip the procedures for inventory and signed records.
 
-- `Lede:` Start with a [plain-text skill](toolkit/record-check/SKILL.md). If your app knows the task already, select the same instructions with shell, Node.js or Python. No model API, package install or custom harness required.
-
-- `Why it matters:` A question about publication dates needs a cutoff rule. It can skip instructions about inventory and signed records. Your host can also omit optional guidance without telling the agent what model it is.
-
-- `Go deeper:` [Try an example](#try-an-example) · [Add a route](#add-a-route) · [Host selection](#host-selection) · [Test it](#test-it)
+Start with the [plain-text skill](toolkit/record-check/SKILL.md). If your app already knows the task, it can select the same instructions with shell, Node.js or Python. No model API, package installation or custom harness is required.
 
 ## Try an example
 
-For a file-reading agent, preserve the path of the [record-check folder](toolkit/record-check) and this prompt.
+Give an agent that can read files the following prompt from the repository root.
 
 > Read toolkit/record-check/SKILL.md. Choose the latest eligible entry as of June 10. Both dates must be on or before June 10. Entry A took effect June 8 and was published June 9. Entry B took effect June 9 and was published June 11. Return the letter and your reason.
 
