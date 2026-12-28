@@ -1,0 +1,1 @@
+Preserve verified entries. Recompute the affected entries from the source and repeat the failed check. Report any remaining discrepancy.

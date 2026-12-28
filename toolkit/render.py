@@ -1,21 +1,30 @@
-"""Render optional coaching to stdout. The caller chooses the task."""
+"""Render the prompt or optional coaching to stdout. The caller chooses the task."""
 import argparse
-import json
-import sys
 from hashlib import sha256
-from compose import FILES, compose, packet
+
+if __package__:
+    from .compose import FILES, RECOVERY, compose, packet, prompt, read_request
+else:
+    from compose import FILES, RECOVERY, compose, packet, prompt, read_request
+
+MODES = ("prompt", "inline", "reference", "fixed", "fresh")
 
 
 def render(request, mode="inline"):
+    if mode not in MODES:
+        raise ValueError("unknown output mode")
     event = request["event"]
-    text = compose(event, request.get("registry", {}))
+    registry = request.get("registry", {})
+    if mode == "prompt":
+        return prompt(event, registry)
+    text = compose(event, registry)
+    if not text or not isinstance(event, dict) or mode == "inline":
+        return text
     task = event.get("task")
-    if not text or task not in FILES or mode == "inline":
+    if task not in FILES or event.get("state") in RECOVERY:
         return text
     if mode == "reference":
         return f"Before answering, read only toolkit/record-check/{task}.txt."
-    if mode not in ("fixed", "fresh"):
-        raise ValueError("unknown output mode")
     # Experimental, visible map. Never use this mode for private rules.
     codes = {}
     lines = []
@@ -32,7 +41,6 @@ def render(request, mode="inline"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=["inline", "reference", "fixed", "fresh"],
-                        default="inline")
+    parser.add_argument("--mode", choices=MODES, default="inline")
     args = parser.parse_args()
-    print(render(json.load(sys.stdin), args.mode))
+    print(render(read_request(), args.mode))

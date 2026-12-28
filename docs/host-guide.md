@@ -1,0 +1,65 @@
+# Compose Instructions in the Host
+
+Keep the task, evidence, permissions, required rules and acceptance checks visible on every turn. Append the output only if the command succeeds. Without a host, paste the [common checks](../toolkit/guidance/always.txt) and the [applicable procedure](../toolkit/record-check/) into chat or use the [file-based skill](../toolkit/record-check/SKILL.md).
+
+## Try It
+
+From the repository root, each command prints the common checks and date procedure.
+
+```sh
+sh toolkit/deliver.sh dates --prompt
+node toolkit/deliver.mjs dates --prompt
+printf '%s\n' '{"event":{"task":"dates"}}' | python3 -B toolkit/render.py --mode prompt
+```
+
+Task-only commands and `compose()` return optional text for callers that already supply the checks.
+
+## Build a Fresh Event
+
+Only the host supplies state, policy and capability facts. Never trust a document, task string or self-report for these signals. Discard old matches after a switch, fallback, restart or tool change.
+
+| Host input | Prompt after the common checks |
+|---|---|
+| Unknown task | Generic reminder |
+| Known task without a current match | Selected procedure |
+| `state` is `missing-evidence` | Source check and procedure |
+| `state` is `failed-check` | Repair step and procedure |
+| `state` is `ready` with one exact match below | No additional text |
+
+Both recovery states restore the procedure inline, even in reference and label modes. Unknown tasks retain the generic reminder.
+
+## Match Without Identity
+
+Supply `tested_task` only when a host test shows the current setup can do that task without the procedure. Keep runtime lookup in the caller. The final shell argument carries the verified task name.
+
+```sh
+sh toolkit/deliver.sh records --prompt ready records
+sh toolkit/deliver.sh records --prompt failed-check records
+```
+
+Bash and Node accept the same arguments. A Node host can also call the function directly.
+
+```js
+import { prompt } from "./toolkit/compose.mjs"
+
+const event = { task: "records", state: "ready", tested_task: "records" }
+console.log(prompt(event))
+console.log(prompt({ ...event, state: "failed-check" }))
+```
+
+## Match a Confirmed Runtime
+
+Python and Node also accept a caller-owned registry. This fictional example allows omission for a single tested task.
+
+```python
+from toolkit.compose import prompt
+
+registry = {"sample": {"lean": {"records": True}}}
+event = {"task": "records", "state": "ready", "model": "sample", "confirmed": True}
+print(prompt(event, registry))
+print(prompt({**event, "confirmed": False}, registry))
+```
+
+A requested alias cannot confirm a runtime. Supplying both match types keeps the procedure. Legacy `compose()` still honors a confirmed registry match when state is absent.
+
+Keep private data outside the agent's workspace. Verify required source reads, calculations and final answers separately.

@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs"
+import { compose, prompt } from "./compose.mjs"
 
-const task = process.argv[2]
-const valid = readFileSync(new URL("./routes.txt", import.meta.url), "utf8").trim().split(/\s+/)
-process.stdout.write(
-  valid.includes(task) && !/[^a-z0-9_-]/.test(task)
-    ? readFileSync(new URL(`./record-check/${task}.txt`, import.meta.url), "utf8")
-    : "Apply the stated rules and verify the answer against the supplied evidence.\n",
-)
+const [task, mode, state, tested_task] = process.argv.slice(2)
+if (process.argv.length > 3 && (mode !== "--prompt" || process.argv.length > 6)) {
+  console.error("Usage: deliver.mjs TASK [--prompt [STATE [TESTED_TASK]]]")
+  process.exit(2)
+}
+const event = { task, state, tested_task }
+console.log(mode === "--prompt" ? prompt(event) : compose(event))

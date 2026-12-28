@@ -1,0 +1,1 @@
+Respect permissions, safety rules and the requested format. Check each group against the task rules and evidence you inspected. Flag missing or conflicting support. Never invent records or claim an unverified result.
