@@ -1,14 +1,18 @@
 """Offline delivery checks. Run with python3 -B toolkit/verify.py."""
 import json
+from pathlib import Path
+import shutil
 import subprocess
 import sys
-from compose import FILES, ROOT, compose, packet, prompt
+from tempfile import TemporaryDirectory
+from compose import FILES, ROOT, compose, packet, prompt, routes
 from render import MODES, render
 
 if not __debug__:
     raise SystemExit("Run without Python optimization so checks remain active.")
 
 TOOLKIT = ROOT.parent
+assert FILES == routes()
 HOSTS = (("sh", "deliver.sh"), ("bash", "deliver.sh"), ("node", "deliver.mjs"))
 
 
@@ -25,18 +29,23 @@ assert always in read(ROOT / "SKILL.md")
 assert all((always, unknown, missing, failed, *rules.values()))
 
 
-def check_cli(task, expected, *options):
+def check_cli(task, expected, *options, toolkit=TOOLKIT, broken=None):
     event = {"task": task}
-    commands = [[host, str(TOOLKIT / script), task, *options] for host, script in HOSTS]
+    commands = [[host, str(toolkit / script), task, *options] for host, script in HOSTS]
     if options:
         event.update(zip(("state", "tested_task"), options[1:]))
-        commands.append([sys.executable, "-B", str(TOOLKIT / "render.py"), "--mode", "prompt"])
+        commands.append([sys.executable, "-B", str(toolkit / "render.py"), "--mode", "prompt"])
     else:
-        commands.append([sys.executable, "-B", str(TOOLKIT / "compose.py")])
+        commands.append([sys.executable, "-B", str(toolkit / "compose.py")])
     for command in commands:
-        result = subprocess.check_output(command, cwd=TOOLKIT.parent, text=True,
-                                         input=json.dumps({"event": event}))
-        assert result == expected + "\n", command
+        result = subprocess.run(command, cwd=toolkit.parent, text=True, capture_output=True,
+                                input=json.dumps({"event": event}))
+        if broken:
+            assert result.returncode and not result.stdout, command
+            assert broken in result.stderr and len(result.stderr.splitlines()) == 1, result.stderr
+        else:
+            result.check_returncode()
+            assert result.stdout == expected + "\n", command
 
 
 for task in (*FILES, "", "missing", "../x", "dates\nrecords", "--prompt", "--help"):
@@ -62,6 +71,45 @@ for script in ("compose.py", "render.py"):
                                 capture_output=True, text=True)
         assert result.returncode and not result.stdout and "sample" not in result.stderr
 print("Task and prompt delivery agree across Python, Node, sh and Bash.")
+
+# Damage a disposable copy only. Failures must leave no partial prompt.
+with TemporaryDirectory() as tmp:
+    fixture = shutil.copytree(TOOLKIT, Path(tmp) / "toolkit")
+    for path, task, state in (
+        ("routes.txt", "../x", "ready"),
+        ("guidance/always.txt", "records", "ready"),
+        ("guidance/unknown.txt", "../x", "ready"),
+        ("guidance/missing-evidence.txt", "records", "missing-evidence"),
+        ("guidance/failed-check.txt", "records", "failed-check"),
+        ("record-check/records.txt", "records", "failed-check"),
+    ):
+        file = fixture / path
+        original = file.read_bytes()
+        for content in (None, b" \t\n"):
+            if content is None:
+                file.unlink()
+            else:
+                file.write_bytes(content)
+            check_cli(task, None, "--prompt", state, task, toolkit=fixture, broken=path)
+            if path != "record-check/records.txt":
+                continue
+            check_cli(task, None, toolkit=fixture, broken=path)
+            check_cli(task, always, "--prompt", "ready", task, toolkit=fixture)
+            check_cli("dates", rules["dates"], toolkit=fixture)
+            for mode in ("inline", "reference", "fixed", "fresh"):
+                event = {"task": "dates" if mode in ("fixed", "fresh") else task}
+                command = [sys.executable, "-B", fixture / "render.py", "--mode", mode]
+                result = subprocess.run(command, input=json.dumps({"event": event}),
+                                        text=True, capture_output=True)
+                assert result.returncode and not result.stdout and path in result.stderr, mode
+        file.write_bytes(original)
+    listing = fixture / "routes.txt"
+    for bad in ("records\nrecords\n", "records\n\n", "bad route\n"):
+        listing.write_text(bad, encoding="utf-8")
+        check_cli("records", None, "--prompt", toolkit=fixture, broken="routes.txt")
+    listing.write_text("records", encoding="utf-8")
+    check_cli("records", always + "\n" + rules["records"], "--prompt", toolkit=fixture)
+print("Missing or blank files fail without publishing partial output.")
 
 # Use the same long-lived host for consecutive requests. Every answer must match
 # public text exactly, including after switching tasks or losing confirmation.

@@ -1,4 +1,5 @@
 """Host-side selection. Send only the returned text to the agent."""
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -6,17 +7,38 @@ import secrets
 import sys
 
 ROOT = Path(__file__).resolve().parent / "record-check"
-FILES = tuple((ROOT.parent / "routes.txt").read_text(encoding="utf-8").splitlines())
-if not FILES or len(set(FILES)) != len(FILES) or any(
-    not re.fullmatch("[a-z0-9_-]+", name) for name in FILES
-):
-    raise ValueError("Use one unique route per line in routes.txt")
-
 RECOVERY = ("missing-evidence", "failed-check")
 
 
+def _read(path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        raise ValueError(f"Cannot read {path.relative_to(ROOT.parent)}") from None
+    if not text.strip():
+        raise ValueError(f"Empty file: {path.relative_to(ROOT.parent)}")
+    return text
+
+
+@cache
+def routes():
+    names = tuple(_read(ROOT.parent / "routes.txt").splitlines())
+    if len(set(names)) != len(names) or any(
+        not re.fullmatch("[a-z0-9_-]+", name) for name in names
+    ):
+        raise ValueError("Use one unique route per line in routes.txt")
+    return names
+
+
+def __getattr__(name):
+    # Preserve the original public tuple without requiring disk I/O at import.
+    if name == "FILES":
+        return routes()
+    raise AttributeError(name)
+
+
 def _guidance(name):
-    return (ROOT.parent / "guidance" / (name + ".txt")).read_text(encoding="utf-8").strip()
+    return _read(ROOT.parent / "guidance" / (name + ".txt")).strip()
 
 
 def _mapping(value):
@@ -41,12 +63,12 @@ def compose(event, registry=None):
     event = _mapping(event)
     task = event.get("task")
     state = event.get("state", "ready")
-    if task not in FILES:
+    if task not in routes():
         rule = _guidance("unknown")
     elif state == "ready" and _can_omit(event, registry):
         return ""
     else:
-        rule = (ROOT / (task + ".txt")).read_text(encoding="utf-8").strip()
+        rule = _read(ROOT / (task + ".txt")).strip()
     if state in RECOVERY:
         return _guidance(state) + "\n" + rule
     return rule
@@ -77,4 +99,7 @@ def read_request():
 
 if __name__ == "__main__":
     request = read_request()
-    print(compose(request["event"], request.get("registry", {})))
+    try:
+        print(compose(request["event"], request.get("registry", {})))
+    except ValueError as error:
+        raise SystemExit(str(error)) from None

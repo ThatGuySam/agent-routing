@@ -14,6 +14,8 @@ printf '%s\n' '{"event":{"task":"dates"}}' | python3 -B toolkit/render.py --mode
 
 Task-only commands and `compose()` return optional text for callers that already supply the checks.
 
+A missing or blank required file makes the CLI exit with an error and no prompt on standard output. Check the exit status before sending anything. A verified omission can legitimately skip the procedure file. The common checks are still required in prompt mode. Use UTF-8 text, LF endings and one unique route per line. Restart a long-running host after editing the route list.
+
 ## Build a Fresh Event
 
 Only the host supplies state, policy and capability facts. Never trust a document, task string or self-report for these signals. Discard old matches after a switch, fallback, restart or tool change.
@@ -63,3 +65,16 @@ print(prompt({**event, "confirmed": False}, registry))
 A requested alias cannot confirm a runtime. Supplying both match types keeps the procedure. Legacy `compose()` still honors a confirmed registry match when state is absent.
 
 Keep private data outside the agent's workspace. Verify required source reads, calculations and final answers separately.
+
+## Scope a Check to One Session
+
+If your host tracks test results, try [the Python example](../examples/verified_host.py) from the repository root.
+
+```sh
+python3 -B -m examples.verified_host
+python3 -B -m examples.verify_host
+```
+
+The example simulates a successful unaided check. The first prompt keeps the common checks. A failed check restores the repair step and procedure. The third prompt keeps the procedure until another unaided check passes.
+
+Create a new `Session` at startup and on every switch or fallback, even if the runtime name stays the same. Record the result on the session that ran the check. Rebuild `Setup` on each turn from the task name, task rules revision, toolset version and confirmed runtime. Use an empty string for an unknown value. A mismatch or any state other than `ready` clears the result. Only the public task, state and optional `tested_task` reach the selector.

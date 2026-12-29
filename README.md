@@ -46,7 +46,7 @@ print(task, prompt(event), sep="\n")  # Expected answer 1
 print(prompt({**event, "state": "failed-check"}))  # Checks, repair step and procedure
 ```
 
-Rebuild the event on every call. Drop the match after a switch, fallback or restart. Leave it out when uncertain. A task description or a model saying it can do the job cannot establish a match. The [host guide](docs/host-guide.md) covers Python, Node, shell, trusted registries and error recovery.
+Rebuild the event on every call. Drop the match after a switch, fallback or restart. Leave it out when uncertain. A task description or a model saying it can do the job cannot establish a match. The [host guide](docs/host-guide.md) covers Python, Node, shell, trusted registries and error recovery. Try `python3 -B -m examples.verified_host` to see how a [session](examples/verified_host.py) drops a match after a failed check.
 
 When you already supply the required checks, pass one of these optional guidance modes to `python3 -B toolkit/render.py --mode MODE` using the JSON input from the date example.
 
@@ -61,4 +61,4 @@ The last two modes expose all alternatives. A failed check or missing evidence b
 
 ## Test it
 
-Run `python3 -B toolkit/verify.py` with Python 3.9+, Node.js 18+, sh and Bash available. The offline checks cover adapter agreement, invalid routes, model changes, lost handles and output modes. They make no inference calls. Run `python3 -B examples/verify.py` to check the supplied-note examples. Test the agent's final answer separately from whether it loaded the right file.
+Run `python3 -B toolkit/verify.py` with Python 3.9+, Node.js 18+, sh and Bash available. The offline checks cover adapter agreement, invalid routes, model changes, lost handles and output modes. They make no inference calls. Run `python3 -B examples/verify.py` to check the supplied-note examples and `python3 -B -m examples.verify_host` for the session example. Test the agent's final answer separately from whether it loaded the right file.

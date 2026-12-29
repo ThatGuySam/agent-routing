@@ -2,7 +2,14 @@
 import { readFileSync } from "node:fs"
 
 function read(path) {
-  return readFileSync(new URL(path, import.meta.url), "utf8")
+  let text
+  try {
+    text = readFileSync(new URL(path, import.meta.url), "utf8")
+  } catch {
+    throw new Error(`Cannot read ${path}`)
+  }
+  if (!text.trim()) throw new Error(`Empty file: ${path}`)
+  return text
 }
 
 const routes = read("./routes.txt").replace(/\r?\n$/, "").split(/\r?\n/)
