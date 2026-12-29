@@ -78,3 +78,9 @@ python3 -B -m examples.verify_host
 The example simulates a successful unaided check. The first prompt keeps the common checks. A failed check restores the repair step and procedure. The third prompt keeps the procedure until another unaided check passes.
 
 Create a new `Session` at startup and on every switch or fallback, even if the runtime name stays the same. Record the result on the session that ran the check. Rebuild `Setup` on each turn from the task name, task rules revision, toolset version and confirmed runtime. Use an empty string for an unknown value. A mismatch or any state other than `ready` clears the result. Only the public task, state and optional `tested_task` reach the selector.
+
+## Limit a retry to the failed work
+
+If a trusted check flags an independent item, send its original evidence, the failed check and the relevant procedure. Include any other items needed to resolve it. Keep the rest of the draft unchanged. For example, one invalid date choice can be reviewed on its own when the other choices have separate sources.
+
+Have the caller match returned items to the requested IDs. Reject missing, duplicated or unexpected IDs. Check the result against the full task before accepting it. A balanced total can still have the wrong split. Use an exact calculation when one is available. A retry keeps the original permissions and verification requirements.

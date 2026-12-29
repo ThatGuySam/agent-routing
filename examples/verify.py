@@ -1,5 +1,6 @@
 """Check instructions delivered by the examples CLI without a model or network."""
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -10,7 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 router = ROOT / "examples/route-supplied-notes"
-frontmatter = (router / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+guide = (router / "SKILL.md").read_text(encoding="utf-8")
+frontmatter = guide.split("---", 2)[1]
+paths_in_guide = [re.findall(r"\]\(([^)]+)\)", line)
+                  for line in guide.splitlines() if line.startswith("- ")]
+assert len(paths_in_guide) == 2
+assert len(guide.split()) < 200
 assert f"name: {router.name}" in frontmatter.splitlines()
 assert any(line.startswith("description: ") for line in frontmatter.splitlines())
 
@@ -32,6 +38,7 @@ def contents(paths):
 
 for intent, skill, detail in (("organize", "sams-tree", "branches.md"),
                               ("progress", "sams-status", "evidence.md")):
+    assert [f"{intent}.md", detail] in paths_in_guide
     folder = f"examples/skills/{skill}"
     assert run(intent) == f"Read {folder}/SKILL.md and follow its tree format."
     original = contents([(folder, "SKILL.md"), (folder, "references/tree-format.md")])

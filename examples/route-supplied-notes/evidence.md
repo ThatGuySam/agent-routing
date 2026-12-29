@@ -1,3 +1,3 @@
-Name the missing fact. If the finish line is unclear, distinguish review from release. A merged change alone cannot prove deployment. Keep unresolved conflicting reports visible. Add 🐌 (likely stale) only with a reason beyond age.
+Name the missing fact. Distinguish review from release. Merging alone cannot prove deployment. Keep conflicts visible. Add 🐌 (likely stale) only with evidence beyond age.
 
-Count collapsed children too. Mark a parent 🟢 only if all are done, ⚪ if all are unstarted and 🟡 for known mixed progress. If an unknown child could change the summary, use 🔵. Otherwise keep the known mix 🟡. Recheck the disputed evidence before revising a label.
+End collapsed rows with … and count hidden children. Mark a parent 🟢 only if all are done, ⚪ if all are unstarted and 🟡 for known mixed progress. If an unknown could change the summary, use 🔵. Otherwise keep the known mix 🟡. Recheck disputed evidence before revising a label.

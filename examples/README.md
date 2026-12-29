@@ -4,7 +4,7 @@ Try this prompt in a fresh chat with an agent that can read the repository. The 
 
 > Read examples/route-supplied-notes/SKILL.md. Use only these notes. The Account team owns Sign in and Reset password. Sign in passed review. Reset password is being implemented. The Billing team owns Receipts. Receipts passed review. Show a status tree by team. Passing review counts as done.
 
-The agent should read [progress.md](route-supplied-notes/progress.md) after the router and stop there. Check the answer separately. For example, a correct tree could look like this.
+For this request the router needs only [progress.md](route-supplied-notes/progress.md). A collapsed status tree would also need [evidence.md](route-supplied-notes/evidence.md) to judge the hidden work. Check the answer separately. Here is one correct tree.
 
 ```text
 ├── 🟡 Account
