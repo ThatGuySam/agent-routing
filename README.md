@@ -4,7 +4,7 @@ Start with the task, the evidence you can use, your permissions and the checks y
 
 Try the [plain-text skill](toolkit/record-check/SKILL.md). If your app already knows the task, it can select the same instructions with shell, Node.js or Python. No model API, package installation or custom harness is required.
 
-[Try two public skills on the same notes](examples/README.md). Ask for a feature tree, then ask what is done. The second request changes which skill the agent reads.
+[Try two public skills on the same notes](examples/README.md). Ask for a feature tree, then ask what is done. The second request changes which skill the agent reads. A caller with structured item states can also [check a group and select the instruction depth](examples/README.md#check-a-group-when-the-host-knows-its-members).
 
 ## Try an example
 

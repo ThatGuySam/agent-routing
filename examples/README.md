@@ -41,6 +41,25 @@ python3 examples/route.py progress --depth detail --inline
 
 The first prints a file instruction. The second prints the short status instructions plus the evidence guide. Send the result with the request, notes, source limits, permissions and acceptance checks. The caller chooses explicitly. The script reads no notes and makes no model calls.
 
+## Check a group when the host knows its members
+
+Use [check_progress.py](check_progress.py) if the host already has trustworthy, structured states for every item. It applies the same finish line to every child, including hidden ones. A group inherits a uniform state. A mix means in progress. If different resolutions change that conclusion, the group needs info.
+
+```python
+from examples.check_progress import STATES, check_group
+
+# Fictional example. The third item could have any of the three states.
+check = check_group([{"done"}, {"in-progress"}, STATES], draft="needs-info")
+print(check.expected, check.matches, check.depth)  # in-progress False detail
+print(check.guidance())  # Inline instructions for the retry
+```
+
+A single child might be `{"done"}`, `{"in-progress"}`, `{"not-started"}` or a set of possibilities. With just `[{"done"}, STATES]` the answer would be `needs-info`. Omit `draft` before the first answer. A mismatch, multiple possibilities, `collapsed=True` or `review_evidence=True` selects detail. For several groups, include the detail instructions once if any group needs them. Keep evidence and permission limits in the task.
+
+Use this check only for complete groups with independent possibilities. It cannot infer missing members or verify the facts behind a status. Check the explanation and display separately. If the request hides names, check the prose too. For disputed evidence, say whether resolving it could change the group status and why.
+
+Run `python3 -B -m examples.check_progress` for three examples and `python3 -B -m examples.verify_progress` for offline checks.
+
 ## Compare with the originals
 
 Replace `examples/route-supplied-notes/SKILL.md` in the prompt with [examples/SKILL.md](SKILL.md) for the original skills and their tree references. Keep the supplied-notes limit in the prompt. The original status skill can otherwise consult project trackers.
